@@ -1,75 +1,94 @@
-PROGRAM tomato_plot_01
+PROGRAM program0
   VAR
-    lamps_cmd AT %QX0.0 : BOOL;
-    heat_cmd AT %QX0.1 : BOOL;
-    water_cmd AT %QX0.2 : BOOL;
-    lamps_running AT %IX0.0 : BOOL;
-    heat_running AT %IX0.1 : BOOL;
-    water_running AT %IX0.2 : BOOL;
-    temp_raw AT %IW0 : INT;
-    moisture_raw AT %IW1 : INT;
-    events_raw AT %IW2 : INT;
-    temp_sp_raw AT %QW0 : INT;
-    moisture_sp_raw AT %QW1 : INT;
+    pump1_start AT %QX0.0 : BOOL := TRUE;
+    pump1_work AT %IX0.0 : BOOL := FALSE;
+    pump1_speed_in AT %QW10 : INT := 50;
+    pump1_speed_out AT %IW10 : INT := 50;
+    pump1_temp AT %IW11 : INT := 0;
+    pump1_pressure AT %IW12 : INT := 0;
+    pump1_valve1 AT %IX0.1 : BOOL := FALSE;
+    pump1_valve2 AT %IX0.2 : BOOL := FALSE;
+    pump1_valve3 AT %IX0.3 : BOOL := FALSE;
+    pump2_start AT %QX1.0 : BOOL := FALSE;
+    pump2_work AT %IX1.0 : BOOL := FALSE;
+    pump2_speed_in AT %QW20 : INT := 50;
+    pump2_speed_out AT %IW20 : INT := 50;
+    pump2_temp AT %IW21 : INT := 0;
+    pump2_pressure AT %IW22 : INT := 0;
+    pump2_valve1 AT %IX1.1 : BOOL := FALSE;
+    pump2_valve2 AT %IX1.2 : BOOL := FALSE;
+    pump2_valve3 AT %IX1.3 : BOOL := FALSE;
+    pressure_in AT %IW1 : INT := 2758;
+    pressure_out AT %IW2 : INT := 6205;
+    flow_rate_in AT %IW3 : INT := 4;
+    flow_rate_out AT %IW4 : INT := 4;
+    temp_in AT %IW5 : INT := 15;
+    temp_out AT %IW6 : INT := 15;
   END_VAR
 
-  VAR
-    temp_sim : REAL := 18.0;
-    moist_sim : REAL := 70.0;
-    cycles : INT := 0;
-    events : INT := 0;
-    water_prev : BOOL := FALSE;
-  END_VAR
+  pressure_in := 2758;
+  pressure_out := 2658;
+  temp_in := 15;
+  temp_out := 15;
+  pump2_temp := 15;
+  pump1_temp := 15;
+  flow_rate_in := 4;
 
-  lamps_running := lamps_cmd;
-  heat_running := heat_cmd;
-  water_running := water_cmd;
+  IF pump1_start = TRUE THEN
+      pump1_work := TRUE;
+      pump1_valve1 := TRUE;
+      pump1_valve2 := TRUE;
+      pump1_valve3 := FALSE;
+      pump1_speed_out := pump1_speed_in;
+      
+      pressure_in := pressure_in - pump1_speed_out;
 
-  cycles := cycles + 1;
-  IF cycles >= 50 THEN
-    cycles := 0;
-  END_IF;
+      pump1_pressure := pressure_out + 11 * pump1_speed_out;
+      pressure_out := pump1_pressure - 50;
+      
+      pump1_pressure := pressure_out;
+      temp_out := temp_out + 1;
+      pump1_temp := temp_out;
 
-  IF water_cmd THEN
-    moist_sim := moist_sim + 0.05;
-    IF moist_sim > 85.0 THEN
-      moist_sim := 85.0;
-    END_IF;
   ELSE
-    moist_sim := moist_sim - 0.01;
-    IF moist_sim < 40.0 THEN
-      moist_sim := 40.0;
-    END_IF;
+      pump1_work := FALSE;
+      pump1_valve1 := FALSE;
+      pump1_valve2 := FALSE;
+      pump1_valve3 := TRUE;
+      pump1_speed_out := 0;
   END_IF;
 
-  IF heat_cmd THEN
-    temp_sim := temp_sim + 0.02;
-    IF temp_sim > 28.0 THEN
-      temp_sim := 28.0;
-    END_IF;
+  IF pump2_start = TRUE THEN
+      pump2_work := TRUE;
+      pump2_valve1 := TRUE;
+      pump2_valve2 := TRUE;
+      pump2_valve3 := FALSE;
+      pump2_speed_out := pump2_speed_in;
+
+      pressure_in := pressure_in - pump2_speed_out;
+
+      pump2_pressure := pressure_out + 11 * pump2_speed_out;
+      pressure_out := pump2_pressure - 50;
+      temp_out := temp_out + 1;
+      pump2_temp := temp_out;
+
   ELSE
-    temp_sim := temp_sim - 0.005;
-    IF temp_sim < 15.0 THEN
-      temp_sim := 15.0;
-    END_IF;
+      pump2_work := FALSE;
+      pump2_valve1 := FALSE;
+      pump2_valve2 := FALSE;
+      pump2_valve3 := TRUE;
+      pump2_speed_out := 0;
   END_IF;
 
-  IF water_cmd AND NOT water_prev THEN
-    events := events + 1;
-  END_IF;
-  water_prev := water_cmd;
-
-  temp_raw := REAL_TO_INT(temp_sim * 10.0);
-  moisture_raw := REAL_TO_INT(moist_sim);
-  events_raw := events;
-  temp_sp_raw := 210;
-  moisture_sp_raw := 65;
+  flow_rate_in := pressure_in / 90;
+  flow_rate_out := pressure_out / 90;
 END_PROGRAM
+
 
 CONFIGURATION Config0
 
   RESOURCE Res0 ON PLC
     TASK task0(INTERVAL := T#20ms,PRIORITY := 0);
-    PROGRAM instance0 WITH task0 : tomato_plot_01;
+    PROGRAM instance0 WITH task0 : program0;
   END_RESOURCE
 END_CONFIGURATION
