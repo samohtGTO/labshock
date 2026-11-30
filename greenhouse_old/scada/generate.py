@@ -326,7 +326,7 @@ def main():
 
     devices = []
     for i, plot in enumerate(plots):
-        ip = plot.get("plc_ip", f"192.168.6.{10 + i}")
+        ip = plot.get("plc_ip", f"192.168.2.{10 + i}")
         devices.append(make_device(uid("d"), plot["plot"], ip))
 
     views = []
@@ -397,7 +397,7 @@ def main():
             "daqstore": {"type": "SQlite", "credentials": {}, "retention": "year1"},
             "alarms": {"retention": "year1"},
             "logFull": False,
-            "syslogHost": "192.168.6.40",
+            "syslogHost": "",
             "syslogPort": 514,
         }, f, indent=4)
 

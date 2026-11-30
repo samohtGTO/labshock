@@ -1,8 +1,8 @@
 {
   "plot": "plot-01",
   "plant_type": "tomaat",
-  "plc_ip": "192.168.6.10",
-  "scada_ip": "192.168.6.20",
+  "plc_ip": "192.168.2.10",
+  "scada_ip": "192.168.3.20",
   "setpoints": {
     "light": {
       "photoperiod_hours": 16,
@@ -24,7 +24,7 @@
     }
   },
   "logging": {
-    "syslog_host": "192.168.6.40",
+    "syslog_host": "",
     "syslog_port": 514
   }
 }

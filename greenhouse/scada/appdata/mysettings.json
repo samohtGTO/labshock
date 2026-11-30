@@ -19,6 +19,6 @@
         "retention": "year1"
     },
     "logFull": false,
-    "syslogHost": "192.168.6.40",
+    "syslogHost": "192.168.4.40",
     "syslogPort": 514
 }
